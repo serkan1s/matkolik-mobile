@@ -1,0 +1,29 @@
+name: Android portfolio build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: Mobil uygulama code/Matkolik
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-30" "build-tools;30.0.3"
+      - name: Build debug APK
+        run: bash gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Matkolik-Mobile-debug
+          path: Mobil uygulama code/Matkolik/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
