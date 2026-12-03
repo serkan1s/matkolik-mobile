@@ -60,8 +60,8 @@ jobs:
             adb shell uiautomator dump /sdcard/window.xml
             adb pull /sdcard/window.xml /tmp/matkolik-window.xml
             adb exec-out screencap -p > portfolio/screenshots/home.png
-            read -r X Y <<< "$(python3 -c 'import re, xml.etree.ElementTree as E; n=next(n for n in E.parse("/tmp/matkolik-window.xml").iter("node") if n.get("content-desc")=="Open navigation drawer"); x,y,x2,y2=map(int,re.findall(r"\d+",n.get("bounds"))); print((x+x2)//2,(y+y2)//2)')"
-            adb shell input tap "$X" "$Y"
+            set -- $(python3 -c 'import re, xml.etree.ElementTree as E; n=next(n for n in E.parse("/tmp/matkolik-window.xml").iter("node") if n.get("content-desc")=="Open navigation drawer"); x,y,x2,y2=map(int,re.findall(r"\d+",n.get("bounds"))); print((x+x2)//2,(y+y2)//2)')
+            adb shell input tap "$1" "$2"
             sleep 2
             adb shell uiautomator dump /sdcard/menu.xml
             adb shell cat /sdcard/menu.xml | grep -q 'Daire'
