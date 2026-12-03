@@ -37,6 +37,12 @@ jobs:
         run: |
           mkdir -p portfolio/screenshots
           cp 'Mobil uygulama code/Matkolik/app/build/outputs/apk/debug/app-debug.apk' portfolio/Matkolik-Mobile-debug.apk
+      - name: Preserve compiled APK independently of screenshot capture
+        uses: actions/upload-artifact@v4
+        with:
+          name: Matkolik-Mobile-debug
+          path: portfolio/Matkolik-Mobile-debug.apk
+          if-no-files-found: error
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -60,8 +66,7 @@ jobs:
             adb shell uiautomator dump /sdcard/window.xml
             adb pull /sdcard/window.xml /tmp/matkolik-window.xml
             adb exec-out screencap -p > portfolio/screenshots/home.png
-            set -- $(python3 -c 'import re, xml.etree.ElementTree as E; n=next(n for n in E.parse("/tmp/matkolik-window.xml").iter("node") if n.get("content-desc")=="Open navigation drawer"); x,y,x2,y2=map(int,re.findall(r"\d+",n.get("bounds"))); print((x+x2)//2,(y+y2)//2)')
-            adb shell input tap "$1" "$2"
+            python3 -c 'import re, subprocess, xml.etree.ElementTree as E; n=next(n for n in E.parse("/tmp/matkolik-window.xml").iter("node") if n.get("content-desc")=="Open navigation drawer"); x,y,x2,y2=map(int,re.findall(r"\d+",n.get("bounds"))); subprocess.run(["adb","shell","input","tap",str((x+x2)//2),str((y+y2)//2)],check=True)'
             sleep 2
             adb shell uiautomator dump /sdcard/menu.xml
             adb shell cat /sdcard/menu.xml | grep -q 'Daire'
