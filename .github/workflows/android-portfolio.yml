@@ -30,9 +30,37 @@ jobs:
         with:
           distribution: temurin
           java-version: '11'
+      - name: Restore Gradle dependency cache
+        id: gradle-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-legacy-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/gradle-wrapper.properties', '**/gradle.properties') }}
+          restore-keys: gradle-legacy-${{ runner.os }}-
       - name: Build debug APK
         working-directory: Mobil uygulama code/Matkolik
-        run: bash gradlew --no-daemon assembleDebug
+        shell: bash
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3 4; do
+            if bash gradlew --no-daemon --max-workers=2 assembleDebug 2>&1 | tee /tmp/matkolik-gradle.log; then
+              exit 0
+            fi
+            if ! grep -Eq '429|Too Many Requests' /tmp/matkolik-gradle.log || [ "$attempt" -eq 4 ]; then
+              exit 1
+            fi
+            sleep "$((60 * attempt))"
+          done
+      - name: Save Gradle dependency cache
+        if: steps.gradle-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
       - name: Stage APK
         run: |
           mkdir -p portfolio/screenshots
