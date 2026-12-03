@@ -47,7 +47,11 @@ This is a historical educational project, not a production-ready calculator. Its
 
 ## Screenshots and downloads
 
-No verified screenshots or downloadable APK are included yet. See the repository's Releases section for any published builds.
+Screenshots captured from the running Android 11 emulator.
+
+<img src="screenshots/home.png" width="260" alt="Home screen"> <img src="screenshots/menu.png" width="260" alt="Navigation drawer">
+
+Download the debug APK from the GitHub Releases section.
 
 ## History
 
